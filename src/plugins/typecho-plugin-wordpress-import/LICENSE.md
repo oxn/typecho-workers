@@ -1,3 +1,17 @@
+## License scope and upstream source notice
+
+The `wordpress.ts` file included in this plugin is derived from the upstream migration utility at [Tokinx/typecho-workers/scripts/wordpress.ts](https://github.com/Tokinx/typecho-workers/blob/master/scripts/wordpress.ts). In this repository, it was copied into the plugin directory when the WordPress import logic was internalized on November 26, 2026. The plugin copy and `scripts/wordpress.ts` share the same Git blob in the current `m` branch.
+
+The upstream repository's root currently contains no `LICENSE` file, and no explicit license terms for this source file have therefore been verified. This notice records provenance; it does not grant additional rights or relicense upstream code. The MIT license text below applies only to code authored for this plugin by the OXN project, and does not override the terms (if any) applicable to upstream-derived code or third-party dependencies. The upstream-derived file must retain its source attribution.
+
+## 授权范围与上游来源说明
+
+本插件中的 `wordpress.ts` 来源于上游项目 `Tokinx/typecho-workers` 的迁移工具文件 [scripts/wordpress.ts](https://github.com/Tokinx/typecho-workers/blob/master/scripts/wordpress.ts)。2026 年 11 月 26 日，项目将 WordPress 导入逻辑内置到独立插件时，把该文件复制到了插件目录。在当前 `m` 分支中，插件目录下的 `wordpress.ts` 与仓库根目录 `scripts/wordpress.ts` 使用相同的 Git 文件对象，内容一致。
+
+目前上游仓库根目录未发现 `LICENSE` 文件，因此无法据此确认该上游文件的明确授权条件。本说明仅记录来源，不代表取得了额外授权，也不将上游代码重新声明为 MIT。下方 MIT 许可证仅适用于 OXN 项目为本插件编写的原创代码，不覆盖来源于上游的代码或第三方依赖；使用和再分发上游代码时，仍须遵守其权利人适用的授权条件，并保留来源说明。
+
+---
+
 MIT License
 
 Copyright (c) 2026 怸歪
