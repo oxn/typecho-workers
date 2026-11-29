@@ -4,7 +4,6 @@
 
 本插件是面向 Typecho Workers 的 CoreDownload 移植/适配版本，并非原作者发布的 WordPress 插件。
 
-- 原版项目： https://github.com/sbqtmd/core-download
 - 原版主页： https://www.lovestu.com/coredownload.html
 - 原版使用文档： https://www.yuque.com/applek/coredownload
 - 原版作者信息：项目 README 中标注为 Applek（果核剥壳）
