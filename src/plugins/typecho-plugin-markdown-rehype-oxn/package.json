@@ -41,7 +41,7 @@
         "enableMermaid": {
           "type": "checkbox",
           "label": "启用 Mermaid 流程图",
-          "description": "增强已有 language-mermaid 代码块，保留明暗主题和流程图尺寸控制。",
+          "description": "识别文章 HTML 中已有的 language-mermaid 代码块，按 RIN 的方式生成明暗双主题流程图并执行渲染。",
           "default": true
         },
         "enableHighlight": {
