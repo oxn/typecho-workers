@@ -77,7 +77,7 @@
   },
   "dependencies": {
     "katex": "^0.16.22",
-    "mermaid": "11.12.2",
+    "mermaid": "10.9.5",
     "refractor": "^5.0.0"
   },
   "scripts": {
