@@ -140,27 +140,23 @@ declare global {
   return root.matches(selector) || !!root.querySelector(selector);
  }
  let mermaidRenderTimer: ReturnType<typeof setTimeout> | undefined;
- let mermaidRenderChain: Promise<void> = Promise.resolve();
  function scheduleMermaidRender(mermaid: any): void {
-  // Match RIN's 100 ms debounce after the Markdown-stage dual-node transformation.
   if (mermaidRenderTimer !== undefined) clearTimeout(mermaidRenderTimer);
   mermaidRenderTimer = setTimeout(() => {
    mermaidRenderTimer = undefined;
-   mermaidRenderChain = mermaidRenderChain.then(async () => {
-    mermaid.initialize({
-     startOnLoad: false,
-     theme: 'default',
-    });
-    await mermaid.run({
-     suppressErrors: true,
-     nodes: document.querySelectorAll('pre.mermaid_default'),
-    });
-
+   mermaid.initialize({
+    startOnLoad: false,
+    theme: 'default',
+   });
+   mermaid.run({
+    suppressErrors: true,
+    nodes: document.querySelectorAll('pre.mermaid_default'),
+   }).then(() => {
     mermaid.initialize({
      startOnLoad: false,
      theme: 'dark',
     });
-    await mermaid.run({
+    return mermaid.run({
      suppressErrors: true,
      nodes: document.querySelectorAll('pre.mermaid_dark'),
     });
