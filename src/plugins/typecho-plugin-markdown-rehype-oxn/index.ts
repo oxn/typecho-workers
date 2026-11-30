@@ -142,7 +142,11 @@ function protectMathSource(source: string): string {
 
 export default function init({ addHook, pluginId }: PluginInitContext): void {
   // Keep TeX row separators intact; the host still owns Markdown parsing.
-  addHook('content:markdown', pluginId, (source: string, extra?: { options?: Record<string, unknown> }) => {\n    const config = featureConfig(extra?.options, pluginId);\n    const protectedSource = protectMathSource(source);\n    return config.mermaid ? transformMermaidFences(protectedSource) : protectedSource;\n  }, 1000);
+  addHook('content:markdown', pluginId, (source: string, extra?: { options?: Record<string, unknown> }) => {
+    const config = featureConfig(extra?.options, pluginId);
+    const protectedSource = protectMathSource(source);
+    return config.mermaid ? transformMermaidFences(protectedSource) : protectedSource;
+  }, 1000);
 
   // Serve generated runtime files from this plugin's own build directory.
   // The public/ directory is deliberately not used by this plugin.
@@ -177,7 +181,7 @@ export default function init({ addHook, pluginId }: PluginInitContext): void {
   }, 5);
 
   // The client supports on-demand content detection or unconditional loading of enabled features.
-  // The only content hook above protects TeX backslashes; Markdown parsing remains host-owned.
+  // The content hook protects TeX backslashes and emits RIN-compatible Mermaid HTML nodes before Markdown parsing.
   addHook('archive:footer', pluginId, (html: string, extra?: { options?: Record<string, unknown> }) => {
     const config = featureConfig(extra?.options, pluginId);
     if (!config.math && !config.mermaid && !config.highlight && !config.blurhash) return html;
