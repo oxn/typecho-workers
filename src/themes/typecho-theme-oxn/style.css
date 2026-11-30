@@ -2013,13 +2013,17 @@ body.warm-theme {
     scroll-behavior: auto;
   }
 
-  .warm-theme *,
-  .warm-theme *::before,
-  .warm-theme *::after {
+  .warm-theme * {
     scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .warm-theme .oxn-mermaid-render,
+  .warm-theme .oxn-mermaid-render * {
+    scroll-behavior: revert !important;
+    animation: revert !important;
+    transition: revert !important;
   }
 }
 
