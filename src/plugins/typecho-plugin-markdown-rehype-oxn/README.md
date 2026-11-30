@@ -18,7 +18,7 @@
 关闭的功能在两种模式下都不会加载对应运行时。依赖由本地 workspace 构建，不使用 CDN。
 
 ## 运行机制
-通过 `archive:footer` 加载轻量主入口。按需模式在文章正文和独立页面的内容根节点中检测：`.warm-prose`、`.toc-content`、`[itemprop="articleBody"]`。公式、Mermaid、代码高亮和 BlurHash 使用相互独立的检测函数；每项只在对应开关开启时检测，全部关闭时不执行这些检测。公式检测使用 TreeWalker，Mermaid、代码高亮和 BlurHash 使用各自的 DOM 选择器，不把不同功能的判断合并到同一个遍历中。检测到内容后才加载对应功能包；全量模式不做内容检测，直接初始化所有已开启功能。支持 InstantClick 页面切换及重复初始化。
+通过 `archive:footer` 加载轻量主入口。按需模式在文章正文和独立页面的内容根节点中检测：`.warm-prose`、`.toc-content`、`[itemprop="articleBody"]`。公式、Mermaid、代码高亮和 BlurHash 使用相互独立的检测函数；Mermaid 检测已经生成的 `pre.mermaid_default` 双主题节点。公式检测使用 TreeWalker，Mermaid、代码高亮和 BlurHash 使用各自的 DOM 选择器，不把不同功能的判断合并到同一个遍历中。检测到内容后才加载对应功能包；全量模式不做内容检测，直接初始化所有已开启功能。支持 InstantClick 页面切换及重复初始化。
 
 图片处理链路：系统核心 `src/lib/markdown.ts` 在清理 HTML 时会从图片 URL 中提取有效的 `width`、`height`，写入 `<img>` 属性，但保留完整原始 `src`，包括 `#blurhash=...` fragment 和尺寸参数；随后插件在 `archive:footer` 阶段识别文章正文/独立页面中的 BlurHash 图片，将原始地址保存到 `data-oxn-blurhash-src` 并设置透明占位图，客户端运行时再按懒加载设置解码 BlurHash、请求原图并完成替换。核心不会提前删除 BlurHash 参数，因此插件能够取得完整数据。
 
