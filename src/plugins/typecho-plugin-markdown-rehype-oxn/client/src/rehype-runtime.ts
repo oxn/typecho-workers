@@ -234,8 +234,7 @@ declare global {
      .then(() => window.__oxnMarkdownMathRuntime?.initialize(root));
    }
    if (flags.mermaid && hasMermaid(root)) {
-    void loadStyle('rehype-styles.css','oxn-markdown-rehype-styles')
-     .then(() => load('mermaid-runtime.js','__oxnMarkdownMermaidRuntime'))
+    void load('mermaid-runtime.js','__oxnMarkdownMermaidRuntime')
      .then(() => {
       const runtime = window.__oxnMarkdownMermaidRuntime;
       if (runtime) renderMermaid(root,runtime.mermaid);
