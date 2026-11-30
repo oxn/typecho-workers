@@ -161,41 +161,35 @@ declare global {
   return prepared;
  }
 
- let mermaidRenderScheduled = false;
+ let mermaidRenderTimer: ReturnType<typeof setTimeout> | undefined;
  let mermaidRenderChain: Promise<void> = Promise.resolve();
  function scheduleMermaidRender(mermaid: any): void {
-  if (mermaidRenderScheduled) return;
-  mermaidRenderScheduled = true;
-  Promise.resolve().then(() => {
-   mermaidRenderScheduled = false;
+  // Match RIN's 100 ms debounce so DOM updates settle before Mermaid measures nodes.
+  if (mermaidRenderTimer !== undefined) clearTimeout(mermaidRenderTimer);
+  mermaidRenderTimer = setTimeout(() => {
+   mermaidRenderTimer = undefined;
    mermaidRenderChain = mermaidRenderChain.then(async () => {
-    const lightNodes = document.querySelectorAll('pre.mermaid_default:not([data-processed])');
-    if (lightNodes.length) {
-     mermaid.initialize({
-      startOnLoad: false,
-      theme: 'default',
-     });
-     await mermaid.run({
-      suppressErrors: true,
-      nodes: lightNodes,
-     });
-    }
+    mermaid.initialize({
+     startOnLoad: false,
+     theme: 'default',
+    });
+    await mermaid.run({
+     suppressErrors: true,
+     nodes: document.querySelectorAll('pre.mermaid_default'),
+    });
 
-    const darkNodes = document.querySelectorAll('pre.mermaid_dark:not([data-processed])');
-    if (darkNodes.length) {
-     mermaid.initialize({
-      startOnLoad: false,
-      theme: 'dark',
-     });
-     await mermaid.run({
-      suppressErrors: true,
-      nodes: darkNodes,
-     });
-    }
+    mermaid.initialize({
+     startOnLoad: false,
+     theme: 'dark',
+    });
+    await mermaid.run({
+     suppressErrors: true,
+     nodes: document.querySelectorAll('pre.mermaid_dark'),
+    });
    }).catch((error: unknown) => {
     console.error('[Markdown Rehype OXN] Mermaid render failed:', error);
    });
-  });
+  }, 100);
  }
  let scheduled = false;
  const pendingScopes = new Set<Element>();
