@@ -201,8 +201,7 @@ declare global {
      .then(() => {
       const runtime = window.__oxnMarkdownMermaidRuntime;
       if (runtime) {
-       targets.forEach(root => prepareMermaid(root));
-       scheduleMermaidRender(runtime.mermaid);
+       if (targets.some(root => hasMermaid(root))) scheduleMermaidRender(runtime.mermaid);
       }
      });
    }
