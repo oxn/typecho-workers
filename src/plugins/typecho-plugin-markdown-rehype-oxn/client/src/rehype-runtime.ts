@@ -117,7 +117,7 @@ declare global {
   return false;
  }
  function hasMermaid(root: Element): boolean {
-  const selector = 'pre > code.language-mermaid,pre.rin-mermaid_default,pre.rin-mermaid_dark';
+  const selector = 'pre > code.language-mermaid';
   return root.matches(selector) || !!root.querySelector(selector);
  }
  function hasHighlight(root: Element): boolean {
@@ -139,123 +139,42 @@ declare global {
   const selector = 'img[data-oxn-blurhash-src],img[src*="#blurhash="]';
   return root.matches(selector) || !!root.querySelector(selector);
  }
- let mermaidQueue: Promise<void> = Promise.resolve();
- let mermaidObserver: IntersectionObserver | null = null;
- function renderMermaidNode(node: HTMLElement, mermaid: any): void {
-  if (node.dataset.processed === 'true' || node.dataset.oxnMermaidQueued === '1') return;
-  node.dataset.oxnMermaidQueued = '1';
-  mermaidQueue = mermaidQueue.then(async () => {
-   const theme = node.classList.contains('rin-mermaid_dark') ? 'dark' : 'default';
-   const code = node.querySelector('code.language-mermaid');
-   const source = code?.textContent || '';
-   if (!source.trim()) {
-    delete node.dataset.oxnMermaidQueued;
-    return;
-   }
-   mermaid.initialize({startOnLoad:false,theme});
-   const renderId = 'oxn-mermaid-' + theme + '-' + Math.random().toString(36).slice(2);
-   const result = await mermaid.render(renderId, source);
-   const renderHost = document.createElement('div');
-   renderHost.className = 'oxn-mermaid-render rin-mermaid_' + theme;
-   renderHost.innerHTML = result.svg;
-   node.insertAdjacentElement('afterend', renderHost);
-   if (typeof result.bindFunctions === 'function') result.bindFunctions(renderHost);
-   node.dataset.processed = 'true';
-   delete node.dataset.oxnMermaidQueued;
-  }).catch(error => {
-   delete node.dataset.oxnMermaidQueued;
-   console.error('[Markdown Rehype OXN] Mermaid render failed:',error);
-  });
- }
- function observeMermaid(root: Element, mermaid: any): void {
-  if (!('IntersectionObserver' in window)) {
-   prepareAndRenderMermaid(root, mermaid);
-   return;
-  }
-  if (!mermaidObserver) {
-   mermaidObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-     if (!entry.isIntersecting) continue;
-     const node = entry.target as HTMLElement;
-     mermaidObserver?.unobserve(node);
-     renderMermaidNode(node, mermaid);
-    }
-   }, {root:null,rootMargin:'300px 0px',threshold:0});
-  }
-  const selector = 'pre > code.language-mermaid,pre.rin-mermaid_default,pre.rin-mermaid_dark';
-  const codes = Array.from(root.querySelectorAll<HTMLElement>(selector));
-  if (root.matches(selector)) codes.unshift(root as HTMLElement);
-  codes.forEach(code => {
-   const original = code.matches('code.language-mermaid') ? code.parentElement as HTMLElement | null : code;
-   if (!original) return;
-   if (original.matches('pre.rin-mermaid_default,pre.rin-mermaid_dark')) {
-    if (original.dataset.processed !== 'true' && original.dataset.oxnMermaidQueued !== '1') mermaidObserver?.observe(original);
-    return;
-   }
-   if (original.dataset.oxnMermaidPrepared === '1') return;
-   const source = code.textContent || '';
-   const variant = (theme: 'default' | 'dark') => {
-    const pre = original.cloneNode(true) as HTMLElement;
-    pre.removeAttribute('id');
-    pre.removeAttribute('data-processed');
-    pre.classList.add('rin-mermaid_' + theme);
-    pre.dataset.oxnMermaidPrepared = '1';
-    const clonedCode = pre.querySelector('code.language-mermaid');
-    if (clonedCode) {
-     clonedCode.textContent = source;
-     clonedCode.style.position = 'absolute';
-     clonedCode.style.width = '1px';
-     clonedCode.style.height = '1px';
-     clonedCode.style.padding = '0';
-     clonedCode.style.margin = '-1px';
-     clonedCode.style.overflow = 'hidden';
-     clonedCode.style.clipPath = 'inset(50%)';
-     clonedCode.style.whiteSpace = 'pre';
-     clonedCode.setAttribute('aria-hidden', 'true');
-    }
-    return pre;
-   };
-   const light = variant('default');
-   const dark = variant('dark');
-   original.replaceWith(light, dark);
-   mermaidObserver?.observe(light);
-   mermaidObserver?.observe(dark);
-  });
- }
- function prepareAndRenderMermaid(root: Element, mermaid: any): void {
+ function renderMermaid(root: Element, mermaid: any): void {
   const selector = 'pre > code.language-mermaid';
   const codes = Array.from(root.querySelectorAll<HTMLElement>(selector));
   if (root.matches(selector)) codes.unshift(root as HTMLElement);
+
   codes.forEach(code => {
    const original = code.parentElement as HTMLElement | null;
-   if (!original || original.dataset.oxnMermaidPrepared === '1') return;
+   if (!original) return;
    const source = code.textContent || '';
-   const variant = (theme: 'default' | 'dark') => {
-    const pre = original.cloneNode(true) as HTMLElement;
-    pre.removeAttribute('id');
-    pre.removeAttribute('data-processed');
-    pre.classList.add('rin-mermaid_' + theme);
-    pre.dataset.oxnMermaidPrepared = '1';
-    const clonedCode = pre.querySelector('code.language-mermaid');
-    if (clonedCode) {
-     clonedCode.textContent = source;
-     clonedCode.style.position = 'absolute';
-     clonedCode.style.width = '1px';
-     clonedCode.style.height = '1px';
-     clonedCode.style.padding = '0';
-     clonedCode.style.margin = '-1px';
-     clonedCode.style.overflow = 'hidden';
-     clonedCode.style.clipPath = 'inset(50%)';
-     clonedCode.style.whiteSpace = 'pre';
-     clonedCode.setAttribute('aria-hidden', 'true');
-    }
-    return pre;
-   };
-   const light = variant('default');
-   const dark = variant('dark');
+   const light = document.createElement('pre');
+   light.className = 'mermaid_default dark:hidden';
+   light.textContent = source;
+   const dark = document.createElement('pre');
+   dark.className = 'mermaid_dark dark:block hidden';
+   dark.textContent = source;
    original.replaceWith(light, dark);
-   renderMermaidNode(light, mermaid);
-   renderMermaidNode(dark, mermaid);
+  });
+
+  mermaid.initialize({
+   startOnLoad: false,
+   theme: 'default',
+  });
+  void mermaid.run({
+   suppressErrors: true,
+   nodes: document.querySelectorAll('pre.mermaid_default'),
+  }).then(() => {
+   mermaid.initialize({
+    startOnLoad: false,
+    theme: 'dark',
+   });
+   return mermaid.run({
+    suppressErrors: true,
+    nodes: document.querySelectorAll('pre.mermaid_dark'),
+   });
+  }).catch((error: unknown) => {
+   console.error('[Markdown Rehype OXN] Mermaid render failed:', error);
   });
  }
  let scheduled = false;
@@ -290,7 +209,7 @@ declare global {
      .then(() => load('mermaid-runtime.js','__oxnMarkdownMermaidRuntime'))
      .then(() => {
       const runtime = window.__oxnMarkdownMermaidRuntime;
-      if (runtime) targets.forEach(root => observeMermaid(root,runtime.mermaid));
+      if (runtime) targets.forEach(root => renderMermaid(root,runtime.mermaid));
      });
    }
    if (flags.highlight) {
@@ -320,7 +239,7 @@ declare global {
      .then(() => load('mermaid-runtime.js','__oxnMarkdownMermaidRuntime'))
      .then(() => {
       const runtime = window.__oxnMarkdownMermaidRuntime;
-      if (runtime) observeMermaid(root,runtime.mermaid);
+      if (runtime) renderMermaid(root,runtime.mermaid);
      });
    }
    if (flags.highlight && hasHighlight(root)) {
