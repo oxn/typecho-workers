@@ -40,39 +40,15 @@ function featureConfig(options: Record<string, unknown> | undefined, pluginId: s
   };
 }
 
-/** Convert Mermaid fenced blocks into the same dual-theme HTML nodes emitted by RIN's remarkMermaid plugin. */
-function transformMermaidFences(source: string): string {
-  const lines = source.split('\n');
-  const output: string[] = [];
-  for (let i = 0; i < lines.length; i++) {
-    const opener = lines[i].match(/^ {0,3}(`{3,}|~{3,})[ \t]*mermaid[ \t]*$/);
-    if (!opener) {
-      output.push(lines[i]);
-      continue;
-    }
-    const fence = opener[1];
-    const marker = fence[0];
-    const minimumLength = fence.length;
-    let end = i + 1;
-    while (end < lines.length) {
-      const closing = lines[end].match(/^ {0,3}(`+|~+)[ \t]*$/);
-      if (closing && closing[1][0] === marker && closing[1].length >= minimumLength) break;
-      end++;
-    }
-    if (end >= lines.length) {
-      output.push(lines[i]);
-      continue;
-    }
-    const value = lines.slice(i + 1, end).join('\n');
-    output.push(
-      '',
-      '<pre class="mermaid_default dark:hidden">' + value + '</pre>',
-      '<pre class="mermaid_dark dark:block hidden">' + value + '</pre>',
-      '',
-    );
-    i = end;
-  }
-  return output.join('\n');
+/** Replace Marked's sanitized Mermaid code blocks with RIN's exact dual-theme pre nodes. */
+function transformMermaidHtml(html: string): string {
+  return html.replace(/<pre\\b[^>]*>\\s*<code\\b([^>]*)>([\\s\\S]*?)<\\/code>\\s*<\\/pre>/gi,
+    (match, attributes: string, value: string) => {
+      const classAttribute = attributes.match(/\\bclass=(["'])(.*?)\\1/i);
+      if (!classAttribute || !/(?:^|\\s)language-mermaid(?:\\s|$)/.test(classAttribute[2])) return match;
+      return '<pre class="mermaid_default dark:hidden">' + value
+        + '</pre>\\n<pre class="mermaid_dark dark:block hidden">' + value + '</pre>';
+    });
 }
 
 /** Preserve TeX row separators before the host's ordinary Markdown parser. */
@@ -142,11 +118,10 @@ function protectMathSource(source: string): string {
 
 export default function init({ addHook, pluginId }: PluginInitContext): void {
   // Keep TeX row separators intact; the host still owns Markdown parsing.
-  addHook('content:markdown', pluginId, (source: string, extra?: { options?: Record<string, unknown> }) => {
-    const config = featureConfig(extra?.options, pluginId);
-    const protectedSource = protectMathSource(source);
-    return config.mermaid ? transformMermaidFences(protectedSource) : protectedSource;
-  }, 1000);
+  addHook('content:markdown', pluginId, (source: string) => protectMathSource(source), 1000);
+
+  // Convert the parser's sanitized Mermaid code blocks into RIN's dual-theme nodes.
+  addHook('content:content', pluginId, (html: string) => transformMermaidHtml(html), 1000);
 
   // Serve generated runtime files from this plugin's own build directory.
   // The public/ directory is deliberately not used by this plugin.
@@ -181,7 +156,7 @@ export default function init({ addHook, pluginId }: PluginInitContext): void {
   }, 5);
 
   // The client supports on-demand content detection or unconditional loading of enabled features.
-  // The content hook protects TeX backslashes and emits RIN-compatible Mermaid HTML nodes before Markdown parsing.
+  // The Markdown hook protects TeX backslashes; the HTML hook emits RIN-compatible Mermaid dual-theme nodes.
   addHook('archive:footer', pluginId, (html: string, extra?: { options?: Record<string, unknown> }) => {
     const config = featureConfig(extra?.options, pluginId);
     if (!config.math && !config.mermaid && !config.highlight && !config.blurhash) return html;
