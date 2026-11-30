@@ -139,11 +139,12 @@ declare global {
   const selector = 'img[data-oxn-blurhash-src],img[src*="#blurhash="]';
   return root.matches(selector) || !!root.querySelector(selector);
  }
- function renderMermaid(root: Element, mermaid: any): void {
+ function prepareMermaid(root: Element): boolean {
   const selector = 'pre > code.language-mermaid';
   const codes = Array.from(root.querySelectorAll<HTMLElement>(selector));
   if (root.matches(selector)) codes.unshift(root as HTMLElement);
 
+  let prepared = false;
   codes.forEach(code => {
    const original = code.parentElement as HTMLElement | null;
    if (!original) return;
@@ -155,26 +156,45 @@ declare global {
    dark.className = 'mermaid_dark dark:block hidden';
    dark.textContent = source;
    original.replaceWith(light, dark);
+   prepared = true;
   });
+  return prepared;
+ }
 
-  mermaid.initialize({
-   startOnLoad: false,
-   theme: 'default',
-  });
-  void mermaid.run({
-   suppressErrors: true,
-   nodes: document.querySelectorAll('pre.mermaid_default'),
-  }).then(() => {
-   mermaid.initialize({
-    startOnLoad: false,
-    theme: 'dark',
+ let mermaidRenderScheduled = false;
+ let mermaidRenderChain: Promise<void> = Promise.resolve();
+ function scheduleMermaidRender(mermaid: any): void {
+  if (mermaidRenderScheduled) return;
+  mermaidRenderScheduled = true;
+  Promise.resolve().then(() => {
+   mermaidRenderScheduled = false;
+   mermaidRenderChain = mermaidRenderChain.then(async () => {
+    const lightNodes = document.querySelectorAll('pre.mermaid_default:not([data-processed])');
+    if (lightNodes.length) {
+     mermaid.initialize({
+      startOnLoad: false,
+      theme: 'default',
+     });
+     await mermaid.run({
+      suppressErrors: true,
+      nodes: lightNodes,
+     });
+    }
+
+    const darkNodes = document.querySelectorAll('pre.mermaid_dark:not([data-processed])');
+    if (darkNodes.length) {
+     mermaid.initialize({
+      startOnLoad: false,
+      theme: 'dark',
+     });
+     await mermaid.run({
+      suppressErrors: true,
+      nodes: darkNodes,
+     });
+    }
+   }).catch((error: unknown) => {
+    console.error('[Markdown Rehype OXN] Mermaid render failed:', error);
    });
-   return mermaid.run({
-    suppressErrors: true,
-    nodes: document.querySelectorAll('pre.mermaid_dark'),
-   });
-  }).catch((error: unknown) => {
-   console.error('[Markdown Rehype OXN] Mermaid render failed:', error);
   });
  }
  let scheduled = false;
@@ -208,7 +228,10 @@ declare global {
     void load('mermaid-runtime.js','__oxnMarkdownMermaidRuntime')
      .then(() => {
       const runtime = window.__oxnMarkdownMermaidRuntime;
-      if (runtime) targets.forEach(root => renderMermaid(root,runtime.mermaid));
+      if (runtime) {
+       targets.forEach(root => prepareMermaid(root));
+       scheduleMermaidRender(runtime.mermaid);
+      }
      });
    }
    if (flags.highlight) {
@@ -237,7 +260,9 @@ declare global {
     void load('mermaid-runtime.js','__oxnMarkdownMermaidRuntime')
      .then(() => {
       const runtime = window.__oxnMarkdownMermaidRuntime;
-      if (runtime) renderMermaid(root,runtime.mermaid);
+      if (runtime) {
+       if (prepareMermaid(root)) scheduleMermaidRender(runtime.mermaid);
+      }
      });
    }
    if (flags.highlight && hasHighlight(root)) {
