@@ -117,7 +117,7 @@ declare global {
   return false;
  }
  function hasMermaid(root: Element): boolean {
-  const selector = 'pre > code.language-mermaid';
+  const selector = 'pre.mermaid_default';
   return root.matches(selector) || !!root.querySelector(selector);
  }
  function hasHighlight(root: Element): boolean {
@@ -139,28 +139,6 @@ declare global {
   const selector = 'img[data-oxn-blurhash-src],img[src*="#blurhash="]';
   return root.matches(selector) || !!root.querySelector(selector);
  }
- function prepareMermaid(root: Element): boolean {
-  const selector = 'pre > code.language-mermaid';
-  const codes = Array.from(root.querySelectorAll<HTMLElement>(selector));
-  if (root.matches(selector)) codes.unshift(root as HTMLElement);
-
-  let prepared = false;
-  codes.forEach(code => {
-   const original = code.parentElement as HTMLElement | null;
-   if (!original) return;
-   const source = code.textContent || '';
-   const light = document.createElement('pre');
-   light.className = 'mermaid_default dark:hidden';
-   light.textContent = source;
-   const dark = document.createElement('pre');
-   dark.className = 'mermaid_dark dark:block hidden';
-   dark.textContent = source;
-   original.replaceWith(light, dark);
-   prepared = true;
-  });
-  return prepared;
- }
-
  let mermaidRenderTimer: ReturnType<typeof setTimeout> | undefined;
  let mermaidRenderChain: Promise<void> = Promise.resolve();
  function scheduleMermaidRender(mermaid: any): void {
@@ -255,7 +233,7 @@ declare global {
      .then(() => {
       const runtime = window.__oxnMarkdownMermaidRuntime;
       if (runtime) {
-       if (prepareMermaid(root)) scheduleMermaidRender(runtime.mermaid);
+       if (hasMermaid(root)) scheduleMermaidRender(runtime.mermaid);
       }
      });
    }
