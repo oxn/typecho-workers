@@ -39,18 +39,6 @@ function featureConfig(options: Record<string, unknown> | undefined, pluginId: s
     loadingMode: saved.resourceLoadingMode === 'full' ? 'full' : 'ondemand',
   };
 }
-
-/** Replace Marked's sanitized Mermaid code blocks with RIN's exact dual-theme pre nodes. */
-function transformMermaidHtml(html: string): string {
-  return html.replace(/<pre\b[^>]*>\s*<code\b([^>]*)>([\s\S]*?)<\/code>\s*<\/pre>/gi,
-    (match, attributes: string, value: string) => {
-      const classAttribute = attributes.match(/\bclass=(["'])(.*?)\1/i);
-      if (!classAttribute || /(?:^|\s)language-mermaid(?:\s|$)/.test(classAttribute[2]) === false) return match;
-      return '<pre class="mermaid_default dark:hidden">' + value
-        + '</pre>\n<pre class="mermaid_dark dark:block hidden">' + value + '</pre>';
-    });
-}
-
 /** Preserve TeX row separators before the host's ordinary Markdown parser. */
 function protectMathSegment(source: string): string {
   const codeAware = source.split(/(\x60+[\s\S]*?\x60+)/g);
@@ -120,9 +108,6 @@ export default function init({ addHook, pluginId }: PluginInitContext): void {
   // Keep TeX row separators intact; the host still owns Markdown parsing.
   addHook('content:markdown', pluginId, (source: string) => protectMathSource(source), 1000);
 
-  // Convert every sanitized Mermaid code block, including nested blocks, into RIN's dual-theme nodes.
-  addHook('content:content', pluginId, (html: string) => transformMermaidHtml(html), 1000);
-
   // Serve generated runtime files from this plugin's own build directory.
   // The public/ directory is deliberately not used by this plugin.
   addHook('route:request', pluginId, (result: PluginRouteResult, extra?: RouteExtra) => {
@@ -156,7 +141,7 @@ export default function init({ addHook, pluginId }: PluginInitContext): void {
   }, 5);
 
   // The client supports on-demand content detection or unconditional loading of enabled features.
-  // The Markdown hook protects TeX backslashes; the HTML hook emits RIN-compatible Mermaid dual-theme nodes.
+  // The only content hook above protects TeX backslashes; Markdown parsing remains host-owned.
   addHook('archive:footer', pluginId, (html: string, extra?: { options?: Record<string, unknown> }) => {
     const config = featureConfig(extra?.options, pluginId);
     if (!config.math && !config.mermaid && !config.highlight && !config.blurhash) return html;
