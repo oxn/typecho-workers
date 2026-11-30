@@ -45,7 +45,7 @@ function transformMermaidFences(source: string): string {
   const lines = source.split('\n');
   const output: string[] = [];
   for (let i = 0; i < lines.length; i++) {
-    const opener = lines[i].match(/^ {0,3}(`{3,}|~{3,})[ \t]*mermaid(?:[ \t]+[^\r\n]*)?[ \t]*$/i);
+    const opener = lines[i].match(/^ {0,3}(`{3,}|~{3,})[ \t]*mermaid[ \t]*$/);
     if (!opener) {
       output.push(lines[i]);
       continue;
