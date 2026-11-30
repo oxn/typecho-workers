@@ -39,6 +39,42 @@ function featureConfig(options: Record<string, unknown> | undefined, pluginId: s
     loadingMode: saved.resourceLoadingMode === 'full' ? 'full' : 'ondemand',
   };
 }
+
+/** Convert Mermaid fenced blocks into the same dual-theme HTML nodes emitted by RIN's remarkMermaid plugin. */
+function transformMermaidFences(source: string): string {
+  const lines = source.split('\n');
+  const output: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const opener = lines[i].match(/^ {0,3}(`{3,}|~{3,})[ \t]*mermaid(?:[ \t]+[^\r\n]*)?[ \t]*$/i);
+    if (!opener) {
+      output.push(lines[i]);
+      continue;
+    }
+    const fence = opener[1];
+    const marker = fence[0];
+    const minimumLength = fence.length;
+    let end = i + 1;
+    while (end < lines.length) {
+      const closing = lines[end].match(/^ {0,3}(`+|~+)[ \t]*$/);
+      if (closing && closing[1][0] === marker && closing[1].length >= minimumLength) break;
+      end++;
+    }
+    if (end >= lines.length) {
+      output.push(lines[i]);
+      continue;
+    }
+    const value = lines.slice(i + 1, end).join('\n');
+    output.push(
+      '',
+      '<pre class="mermaid_default dark:hidden">' + value + '</pre>',
+      '<pre class="mermaid_dark dark:block hidden">' + value + '</pre>',
+      '',
+    );
+    i = end;
+  }
+  return output.join('\n');
+}
+
 /** Preserve TeX row separators before the host's ordinary Markdown parser. */
 function protectMathSegment(source: string): string {
   const codeAware = source.split(/(\x60+[\s\S]*?\x60+)/g);
@@ -106,7 +142,7 @@ function protectMathSource(source: string): string {
 
 export default function init({ addHook, pluginId }: PluginInitContext): void {
   // Keep TeX row separators intact; the host still owns Markdown parsing.
-  addHook('content:markdown', pluginId, (source: string) => protectMathSource(source), 1000);
+  addHook('content:markdown', pluginId, (source: string, extra?: { options?: Record<string, unknown> }) => {\n    const config = featureConfig(extra?.options, pluginId);\n    const protectedSource = protectMathSource(source);\n    return config.mermaid ? transformMermaidFences(protectedSource) : protectedSource;\n  }, 1000);
 
   // Serve generated runtime files from this plugin's own build directory.
   // The public/ directory is deliberately not used by this plugin.
