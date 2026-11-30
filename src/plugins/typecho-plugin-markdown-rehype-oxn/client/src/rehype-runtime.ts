@@ -142,7 +142,7 @@ declare global {
  let mermaidRenderTimer: ReturnType<typeof setTimeout> | undefined;
  let mermaidRenderChain: Promise<void> = Promise.resolve();
  function scheduleMermaidRender(mermaid: any): void {
-  // Match RIN's 100 ms debounce so DOM updates settle before Mermaid measures nodes.
+  // Match RIN's 100 ms debounce after the Markdown-stage dual-node transformation.
   if (mermaidRenderTimer !== undefined) clearTimeout(mermaidRenderTimer);
   mermaidRenderTimer = setTimeout(() => {
    mermaidRenderTimer = undefined;
