@@ -140,7 +140,7 @@ declare global {
   return root.matches(selector) || !!root.querySelector(selector);
  }
  let mermaidRenderTimer: ReturnType<typeof setTimeout> | undefined;
- function scheduleMermaidRender(mermaid: any): void {
+ // Keep RIN's 100 ms debounce and default-then-dark Mermaid run sequence.\n function scheduleMermaidRender(mermaid: any): void {
   if (mermaidRenderTimer !== undefined) clearTimeout(mermaidRenderTimer);
   mermaidRenderTimer = setTimeout(() => {
    mermaidRenderTimer = undefined;
