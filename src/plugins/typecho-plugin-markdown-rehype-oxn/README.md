@@ -4,7 +4,7 @@
 
 ## 功能
 - **数学公式**：KaTeX 自动识别 `$...$`、`$$...$$`、`\\(...\\)`、`\\[...\\]`。
-- **Mermaid**：识别 `pre > code.language-mermaid`，生成明暗两套流程图，保留原有 `pre` 内的主题复制控件，并支持主题明暗切换。
+- **Mermaid**：识别 `pre > code.language-mermaid`，生成 `mermaid_default` 和 `mermaid_dark` 两套节点；按 RIN 的顺序先渲染 default，再渲染 dark，支持主题明暗切换。
 - **代码高亮**：Refractor 5 语言注册表。只替换现有 `code` 子节点，不替换 `pre`，不创建或移除复制按钮。
 - **BlurHash 图片预览**：识别图片完整 URL fragment 中的 `blurhash`、`width`、`height` 参数，使用插件本地解码器生成低分辨率占位图；原图加载完成后替换为清晰图片。未携带有效 `blurhash` 参数的图片不处理。
 - **图片懒加载**：独立开关，默认开启。图片先显示 BlurHash，占位图接近视口（提前 300px）时才请求原图；关闭后仍显示 BlurHash，但立即请求原图。仅处理文章正文和独立页面的 BlurHash 图片。
@@ -29,7 +29,7 @@
 
 ## 懒加载与动态内容更新
 
-- Mermaid 使用 `IntersectionObserver` 观察即将进入视口的流程图，提前量为 `300px`；进入观察范围后再加载/执行对应渲染流程。渲染完成后停止观察，避免重复渲染。
+- Mermaid 节点准备完成后使用 100ms debounce 执行渲染；先调用 `mermaid.initialize({ startOnLoad: false, theme: 'default' })` 和 `mermaid.run()` 渲染浅色节点，再切换 `theme: 'dark'` 渲染深色节点。该顺序与 RIN 一致。
 - 不通过 scroll 事件反复扫描流程图。
 - 首次加载检测上述内容根节点；后续 AJAX 新增内容只将新增片段对应的内容 root 传入检测，不重新扫描整个 `.post-content`。
 - InstantClick 切换页面后继续检测新页面内容。运行时的选择器、观察器和状态由本插件独立维护。
