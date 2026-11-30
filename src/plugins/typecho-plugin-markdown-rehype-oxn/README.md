@@ -1,10 +1,10 @@
 # Markdown Rehype OXN
 
-独立的前端文章增强插件。Markdown 解析和 HTML 清理仍由系统核心负责，插件不接管 Markdown 解析、不注册 `content:content` 过滤器，也不访问或写入数据库。插件仅注册一个 `content:markdown` 过滤器，用于保护 TeX 公式中的反斜杠，避免核心 Markdown 解析时破坏公式内容；文章 HTML 输出后，再由插件增强公式、流程图、代码高亮和图片预览。
+独立的前端文章增强插件。Markdown 解析和 HTML 清理仍由系统核心负责，插件不接管 Markdown 解析、不注册 `content:content` 过滤器，也不访问或写入数据库。插件在 `content:markdown` 阶段保护 TeX 公式中的反斜杠，并将 Mermaid 围栏代码块转换为 RIN 使用的明暗双主题 `<pre>` 节点；Markdown HTML 输出后，浏览器端按 RIN 的调用顺序执行 Mermaid 渲染，并增强公式、代码高亮和图片预览。
 
 ## 功能
 - **数学公式**：KaTeX 自动识别 `$...$`、`$$...$$`、`\\(...\\)`、`\\[...\\]`。
-- **Mermaid**：识别 `pre > code.language-mermaid`，生成 `mermaid_default` 和 `mermaid_dark` 两套节点；按 RIN 的顺序先渲染 default，再渲染 dark，支持主题明暗切换。
+- **Mermaid**：在 Markdown 转换前识别语言标记严格为 `mermaid` 的围栏代码块，输出 RIN 的 `mermaid_default dark:hidden` 和 `mermaid_dark dark:block hidden` 双节点；使用 Mermaid 10.9.5，100ms debounce，先初始化并渲染 default，再初始化并渲染 dark。
 - **代码高亮**：Refractor 5 语言注册表。只替换现有 `code` 子节点，不替换 `pre`，不创建或移除复制按钮。
 - **BlurHash 图片预览**：识别图片完整 URL fragment 中的 `blurhash`、`width`、`height` 参数，使用插件本地解码器生成低分辨率占位图；原图加载完成后替换为清晰图片。未携带有效 `blurhash` 参数的图片不处理。
 - **图片懒加载**：独立开关，默认开启。图片先显示 BlurHash，占位图接近视口（提前 300px）时才请求原图；关闭后仍显示 BlurHash，但立即请求原图。仅处理文章正文和独立页面的 BlurHash 图片。
@@ -29,7 +29,7 @@
 
 ## 懒加载与动态内容更新
 
-- Mermaid 节点准备完成后使用 100ms debounce 执行渲染；先调用 `mermaid.initialize({ startOnLoad: false, theme: 'default' })` 和 `mermaid.run()` 渲染浅色节点，再切换 `theme: 'dark'` 渲染深色节点。该顺序与 RIN 一致。
+- Mermaid 双主题节点输出后使用 100ms debounce 执行渲染；先调用 `mermaid.initialize({ startOnLoad: false, theme: 'default' })` 和 `mermaid.run()` 渲染浅色节点，再切换 `theme: 'dark'` 渲染深色节点。该顺序与 RIN 一致。
 - 不通过 scroll 事件反复扫描流程图。
 - 首次加载检测上述内容根节点；后续 AJAX 新增内容只将新增片段对应的内容 root 传入检测，不重新扫描整个 `.post-content`。
 - InstantClick 切换页面后继续检测新页面内容。运行时的选择器、观察器和状态由本插件独立维护。
