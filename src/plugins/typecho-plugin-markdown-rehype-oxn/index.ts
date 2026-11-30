@@ -42,12 +42,12 @@ function featureConfig(options: Record<string, unknown> | undefined, pluginId: s
 
 /** Replace Marked's sanitized Mermaid code blocks with RIN's exact dual-theme pre nodes. */
 function transformMermaidHtml(html: string): string {
-  return html.replace(/<pre\\b[^>]*>\\s*<code\\b([^>]*)>([\\s\\S]*?)<\\/code>\\s*<\\/pre>/gi,
+  return html.replace(/<pre\b[^>]*>\s*<code\b([^>]*)>([\s\S]*?)<\/code>\s*<\/pre>/gi,
     (match, attributes: string, value: string) => {
-      const classAttribute = attributes.match(/\\bclass=(["'])(.*?)\\1/i);
-      if (!classAttribute || !/(?:^|\\s)language-mermaid(?:\\s|$)/.test(classAttribute[2])) return match;
+      const classAttribute = attributes.match(/\bclass=(["'])(.*?)\1/i);
+      if (!classAttribute || /(?:^|\s)language-mermaid(?:\s|$)/.test(classAttribute[2]) === false) return match;
       return '<pre class="mermaid_default dark:hidden">' + value
-        + '</pre>\\n<pre class="mermaid_dark dark:block hidden">' + value + '</pre>';
+        + '</pre>\n<pre class="mermaid_dark dark:block hidden">' + value + '</pre>';
     });
 }
 
