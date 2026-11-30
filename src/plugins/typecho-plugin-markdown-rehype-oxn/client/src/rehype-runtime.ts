@@ -205,8 +205,7 @@ declare global {
      });
    }
    if (flags.mermaid) {
-    void loadStyle('rehype-styles.css','oxn-markdown-rehype-styles')
-     .then(() => load('mermaid-runtime.js','__oxnMarkdownMermaidRuntime'))
+    void load('mermaid-runtime.js','__oxnMarkdownMermaidRuntime')
      .then(() => {
       const runtime = window.__oxnMarkdownMermaidRuntime;
       if (runtime) targets.forEach(root => renderMermaid(root,runtime.mermaid));
