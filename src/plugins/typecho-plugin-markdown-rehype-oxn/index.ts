@@ -120,7 +120,7 @@ export default function init({ addHook, pluginId }: PluginInitContext): void {
   // Keep TeX row separators intact; the host still owns Markdown parsing.
   addHook('content:markdown', pluginId, (source: string) => protectMathSource(source), 1000);
 
-  // Convert the parser's sanitized Mermaid code blocks into RIN's dual-theme nodes.
+  // Convert every sanitized Mermaid code block, including nested blocks, into RIN's dual-theme nodes.
   addHook('content:content', pluginId, (html: string) => transformMermaidHtml(html), 1000);
 
   // Serve generated runtime files from this plugin's own build directory.
