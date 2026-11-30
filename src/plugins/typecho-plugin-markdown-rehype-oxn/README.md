@@ -1,10 +1,10 @@
 # Markdown Rehype OXN
 
-独立的前端文章增强插件。Markdown 解析和 HTML 清理仍由系统核心负责，插件不接管 Markdown 解析，也不访问或写入数据库。插件通过 `content:markdown` 保护 TeX 公式中的反斜杠，通过 `content:content` 将核心解析并清理后的 Mermaid 代码块转换为 RIN 使用的明暗双主题 `<pre>` 节点；SVG 仍由浏览器中的 Mermaid 运行时生成。
+独立的前端文章增强插件。Markdown 解析和 HTML 清理仍由系统核心负责，插件不接管 Markdown 解析、不注册 `content:content` 过滤器，也不访问或写入数据库。插件仅注册一个 `content:markdown` 过滤器，用于保护 TeX 公式中的反斜杠，避免核心 Markdown 解析时破坏公式内容；文章 HTML 输出后，再由插件增强公式、流程图、代码高亮和图片预览。
 
 ## 功能
 - **数学公式**：KaTeX 自动识别 `$...$`、`$$...$$`、`\\(...\\)`、`\\[...\\]`。
-- **Mermaid**：识别核心 Markdown 输出中的 `pre > code.language-mermaid` 代码块，替换为 RIN 的 `mermaid_default dark:hidden` 和 `mermaid_dark dark:block hidden` 双节点；使用 Mermaid 10.9.5，100ms debounce，先初始化并渲染 default，再初始化并渲染 dark。
+- **Mermaid**：识别 `pre > code.language-mermaid`，生成明暗两套流程图，保留原有 `pre` 内的主题复制控件，并支持主题明暗切换。
 - **代码高亮**：Refractor 5 语言注册表。只替换现有 `code` 子节点，不替换 `pre`，不创建或移除复制按钮。
 - **BlurHash 图片预览**：识别图片完整 URL fragment 中的 `blurhash`、`width`、`height` 参数，使用插件本地解码器生成低分辨率占位图；原图加载完成后替换为清晰图片。未携带有效 `blurhash` 参数的图片不处理。
 - **图片懒加载**：独立开关，默认开启。图片先显示 BlurHash，占位图接近视口（提前 300px）时才请求原图；关闭后仍显示 BlurHash，但立即请求原图。仅处理文章正文和独立页面的 BlurHash 图片。
@@ -18,7 +18,7 @@
 关闭的功能在两种模式下都不会加载对应运行时。依赖由本地 workspace 构建，不使用 CDN。
 
 ## 运行机制
-通过 `archive:footer` 加载轻量主入口。按需模式在文章正文和独立页面的内容根节点中检测：`.warm-prose`、`.toc-content`、`[itemprop="articleBody"]`。公式、Mermaid、代码高亮和 BlurHash 使用相互独立的检测函数；Mermaid 检测已经生成的 `pre.mermaid_default` 双主题节点。公式检测使用 TreeWalker，Mermaid、代码高亮和 BlurHash 使用各自的 DOM 选择器，不把不同功能的判断合并到同一个遍历中。检测到内容后才加载对应功能包；全量模式不做内容检测，直接初始化所有已开启功能。支持 InstantClick 页面切换及重复初始化。
+通过 `archive:footer` 加载轻量主入口。按需模式在文章正文和独立页面的内容根节点中检测：`.warm-prose`、`.toc-content`、`[itemprop="articleBody"]`。公式、Mermaid、代码高亮和 BlurHash 使用相互独立的检测函数；每项只在对应开关开启时检测，全部关闭时不执行这些检测。公式检测使用 TreeWalker，Mermaid、代码高亮和 BlurHash 使用各自的 DOM 选择器，不把不同功能的判断合并到同一个遍历中。检测到内容后才加载对应功能包；全量模式不做内容检测，直接初始化所有已开启功能。支持 InstantClick 页面切换及重复初始化。
 
 图片处理链路：系统核心 `src/lib/markdown.ts` 在清理 HTML 时会从图片 URL 中提取有效的 `width`、`height`，写入 `<img>` 属性，但保留完整原始 `src`，包括 `#blurhash=...` fragment 和尺寸参数；随后插件在 `archive:footer` 阶段识别文章正文/独立页面中的 BlurHash 图片，将原始地址保存到 `data-oxn-blurhash-src` 并设置透明占位图，客户端运行时再按懒加载设置解码 BlurHash、请求原图并完成替换。核心不会提前删除 BlurHash 参数，因此插件能够取得完整数据。
 
@@ -29,7 +29,7 @@
 
 ## 懒加载与动态内容更新
 
-- Mermaid 双主题节点输出后使用 100ms debounce 执行渲染；先调用 `mermaid.initialize({ startOnLoad: false, theme: 'default' })` 和 `mermaid.run()` 渲染浅色节点，再切换 `theme: 'dark'` 渲染深色节点。该顺序与 RIN 一致。
+- Mermaid 使用 `IntersectionObserver` 观察即将进入视口的流程图，提前量为 `300px`；进入观察范围后再加载/执行对应渲染流程。渲染完成后停止观察，避免重复渲染。
 - 不通过 scroll 事件反复扫描流程图。
 - 首次加载检测上述内容根节点；后续 AJAX 新增内容只将新增片段对应的内容 root 传入检测，不重新扫描整个 `.post-content`。
 - InstantClick 切换页面后继续检测新页面内容。运行时的选择器、观察器和状态由本插件独立维护。
