@@ -28,6 +28,54 @@
 - **关闭 BlurHash 占位图**：图片不再经过插件的 BlurHash 原图恢复流程，继续使用 OXN 主题自身的图片优化逻辑，最终图片 URL 会带上主题设置的优化参数。
 - 上述区别针对带 BlurHash 标记的图片；没有 BlurHash 标记的图片不经过插件的 BlurHash 处理。
 
+### 无障碍减少动态效果设置与 Mermaid 兼容
+
+OXN 主题原有的减少动态效果（`prefers-reduced-motion: reduce`）CSS 会统一限制主题内元素及其伪元素的动画和过渡效果。这组全局规则可能干扰 Mermaid 流程图的显示。若使用原主题配套的 Markdown Rehype OXN 插件，建议将主题 CSS 中原有的对应规则替换为下面这一版：
+
+原主题规则：
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .warm-theme *,
+  .warm-theme *::before,
+  .warm-theme *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+```
+
+建议替换为：
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .warm-theme * {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .warm-theme .oxn-mermaid-render,
+  .warm-theme .oxn-mermaid-render * {
+    scroll-behavior: revert !important;
+    animation: revert !important;
+    transition: revert !important;
+  }
+}
+```
+
+修改后，主题其他区域仍遵循用户的减少动态效果偏好；仅对 `.oxn-mermaid-render` 流程图区域及其内部元素恢复原有动画和过渡属性，避免主题的全局无动画规则影响 Mermaid 的显示。请替换原有规则，不要将两套规则同时保留。
+
 浏览器运行时源码位于本插件的 `client/src/`，插件自己的 `scripts/build-client.mjs` 负责生成 `client/dist/`。本插件提供的 Astro 构建集成会在 `astro build` 和 `astro dev` 的配置阶段先执行该脚本，再加载插件入口，因此干净环境只要安装了项目构建依赖，便不依赖 Bun 是否执行 workspace 的 `postinstall`。也可以在插件目录执行 `bun run build:client` 手动构建。KaTeX 字体会内嵌到插件生成的 CSS 中。运行时由插件自己的 `route:request` 路由（`/__plugin-assets/`）提供，不写入 `public/`。
 
 不修改主题、其他插件、数据库或 Markdown 核心解析流程。资源源码、构建脚本和生成目录均位于本插件目录；`client/dist/` 是本插件构建生成目录。
