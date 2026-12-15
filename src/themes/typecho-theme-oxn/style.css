@@ -1114,6 +1114,35 @@ body.warm-theme {
   visibility: hidden;
   transition: opacity 150ms ease, visibility 150ms ease;
 }
+
+/* Copy button tooltip: show the action on hover/focus and feedback after copying. */
+.warm-prose pre [data-warm-copy]::after {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: #34312e;
+  color: #fff;
+  content: "复制代码";
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 120ms ease;
+}
+
+.warm-prose pre [data-warm-copy]:hover::after,
+.warm-prose pre [data-warm-copy]:focus-visible::after {
+  opacity: 1;
+}
+
+.warm-prose pre [data-warm-copy][data-copied="true"]::after {
+  content: "已复制";
+}
 .warm-prose pre [data-warm-copy] svg {
   display: block;
   width: 14px;
