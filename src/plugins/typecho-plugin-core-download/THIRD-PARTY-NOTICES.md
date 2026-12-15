@@ -6,7 +6,7 @@
 
 - 原插件名称：CoreDownload
 - 原插件作者：Applek（果核剥壳）
-- 原项目仓库：https://github.com/sbqtmd/core-download
+- 当前维护者创建的 GitHub 仓库：https://github.com/sbqtmd/core-download（由当前移植维护者创建，并非原插件作者的项目仓库）
 - 原插件主页：https://www.lovestu.com/coredownload.html
 - 原插件使用文档：https://www.yuque.com/applek/coredownload
 - 当前移植版本维护者：怸歪
@@ -14,7 +14,7 @@
 
 本项目是面向 Typecho Workers 的移植版本，并非原作者发布的 WordPress 插件。移植版沿用部分原版数据字段、数据编码、前台结构、样式和交互，并针对 Typecho Workers 环境重新实现了后台接入、数据读写及前台运行逻辑。
 
-**原版项目的公开仓库目前未发现独立的 LICENSE 文件，现有 README 也未声明具体许可证。** 因此，本项目不在此擅自将原版插件或移植代码标注为 MIT、GPL 或其他许可证。原作者及来源信息的列出仅用于来源与版权归属说明，不代表已取得额外授权，也不构成对原版许可证的推断。
+**当前维护者创建的 `sbqtmd/core-download` 仓库并非原插件作者的项目仓库，不能将其内容或仓库状态当作原作者发布的授权声明。对于原版插件本身，目前尚未取得可确认其许可证的原作者授权文件或明确声明。** 因此，本项目不在此擅自将原版插件或移植代码标注为 MIT、GPL 或其他许可证。原作者及来源信息的列出仅用于来源与版权归属说明，不代表已取得额外授权，也不构成对原版许可证的推断。
 
 ## 2. 已识别的第三方构建资源
 
