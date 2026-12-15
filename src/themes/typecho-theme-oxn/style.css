@@ -1044,6 +1044,7 @@ body.warm-theme {
 .warm-prose [data-warm-inline-copy],
 .warm-note__content [data-warm-inline-copy] {
   position: absolute;
+  z-index: 10;
   top: 4px;
   right: 1px;
   display: inline-flex;
@@ -1095,6 +1096,7 @@ body.warm-theme {
 
 .warm-prose pre [data-warm-copy] {
   position: absolute;
+  z-index: 10;
   top: 8px;
   right: 8px;
   display: inline-flex;
