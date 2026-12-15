@@ -5,7 +5,7 @@ CoreDownload 是从 WordPress 原版插件移植到 Typecho Workers 的下载信
 ## 作者与原版信息
 
 - **原插件作者：** Applek（果核剥壳）
-- **原插件项目：** https://github.com/sbqtmd/core-download
+- **当前维护者创建的 GitHub 仓库：** https://github.com/sbqtmd/core-download（该仓库由当前移植维护者创建，并非原插件作者的项目仓库）
 - **原插件主页：** https://www.lovestu.com/coredownload.html
 - **原插件使用文档：** https://www.yuque.com/applek/coredownload
 
