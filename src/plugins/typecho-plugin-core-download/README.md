@@ -11,6 +11,10 @@ CoreDownload 是从 WordPress 原版插件移植到 Typecho Workers 的下载信
 
 本项目是面向 Typecho Workers 的移植版本，并非原作者发布的 WordPress 插件。移植版尽量沿用原版的数据字段、数据编码方式、前台结构、样式和交互；部分依赖 WordPress 环境的功能不适用于 Workers，因此没有照搬。
 
+## 版权与第三方授权
+
+原版来源、移植说明及当前已识别的第三方资源授权核验情况，见 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。其中尚未取得完整许可证信息的压缩脚本和字体均明确列为待核验项目，不对其许可证作推定。
+
 ## 功能简介
 
 - 在文章编辑页面配置下载信息，可添加多条下载地址。
