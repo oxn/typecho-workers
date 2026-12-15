@@ -427,6 +427,7 @@ const footerLinks = [
         button.type = 'button';
         button.dataset.warmCopy = '';
         button.setAttribute('aria-label', '复制代码');
+        button.dataset.tooltip = '复制代码';
         button.innerHTML = copyIcon;
         pre.append(button);
       });
@@ -443,6 +444,7 @@ const footerLinks = [
         button.type = 'button';
         button.dataset.warmInlineCopy = '';
         button.setAttribute('aria-label', '复制代码');
+        button.dataset.tooltip = '复制代码';
         button.innerHTML = inlineCopyIcon;
 
         if (anchor && anchor.contains(code)) {
@@ -519,17 +521,17 @@ const footerLinks = [
 
           const originalHtml = button.innerHTML;
           const originalLabel = button.getAttribute('aria-label') || '复制代码';
-          const originalTitle = button.getAttribute('title') || originalLabel;
+          const originalTooltip = button.getAttribute('data-tooltip') || '复制代码';
           const copied = await copyText(text, button);
           button.dataset.copied = copied ? 'true' : 'false';
           button.setAttribute('aria-label', copied ? '复制成功' : '复制失败');
-          button.title = copied ? '复制成功' : '复制失败';
+          button.dataset.tooltip = copied ? '已复制' : '复制失败';
           if (copied) button.innerHTML = copiedIcon;
           window.setTimeout(() => {
             if (!button.isConnected) return;
             button.dataset.copied = 'false';
             button.setAttribute('aria-label', originalLabel);
-            button.title = originalTitle;
+            button.dataset.tooltip = originalTooltip;
             button.innerHTML = originalHtml;
           }, 1200);
         });
