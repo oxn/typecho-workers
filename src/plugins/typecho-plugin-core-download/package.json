@@ -14,7 +14,7 @@
       "description": "兼容 WordPress CoreDownload 原版文章自定义字段与全局设置，客户端渲染下载区域。",
       "author": "怸歪",
       "version": "1.0.0",
-      "homepage": "https://oook.topd",
+      "homepage": "https://oook.top",
       "adminPage": "core-download",
       "adminPageTitle": "CoreDownload 设置",
       "adminPageIsSettings": true,
