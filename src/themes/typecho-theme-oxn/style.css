@@ -1117,7 +1117,9 @@ body.warm-theme {
   transition: opacity 150ms ease, visibility 150ms ease;
 }
 
-/* Copy button tooltip: show the action on hover/focus and feedback after copying. */
+/* Shared tooltip for inline and block code copy controls. */
+.warm-prose [data-warm-inline-copy]::after,
+.warm-note__content [data-warm-inline-copy]::after,
 .warm-prose pre [data-warm-copy]::after {
   position: absolute;
   top: 50%;
@@ -1126,7 +1128,8 @@ body.warm-theme {
   border-radius: 4px;
   background: #34312e;
   color: #fff;
-  content: "复制代码";
+  content: attr(data-tooltip);
+  font-family: var(--warm-sans);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.5;
@@ -1137,13 +1140,13 @@ body.warm-theme {
   transition: opacity 120ms ease;
 }
 
+.warm-prose [data-warm-inline-copy]:hover::after,
+.warm-prose [data-warm-inline-copy]:focus-visible::after,
+.warm-note__content [data-warm-inline-copy]:hover::after,
+.warm-note__content [data-warm-inline-copy]:focus-visible::after,
 .warm-prose pre [data-warm-copy]:hover::after,
 .warm-prose pre [data-warm-copy]:focus-visible::after {
   opacity: 1;
-}
-
-.warm-prose pre [data-warm-copy][data-copied="true"]::after {
-  content: "已复制";
 }
 .warm-prose pre [data-warm-copy] svg {
   display: block;
